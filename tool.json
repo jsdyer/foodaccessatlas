@@ -1,16 +1,62 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "foodaccessatlas",
+  "title": "Food Access Atlas",
+  "description": "Find a B.C. food bank by community, call a listed provider and check its contact details before visiting.",
+  "category": "places",
+  "tags": [
+    "food banks",
+    "British Columbia",
+    "food assistance",
+    "community services",
+    "Canada"
+  ],
+  "icon": "map",
+  "url": "/foodaccessatlas/",
+  "source": "https://github.com/jsdyer/foodaccessatlas",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "GeoBC’s food bank directory provides community, phone, record date and any listed street address or website.",
+    "cadence": "Checked weekly.",
+    "probes": [
+      {
+        "label": "B.C. food bank directory checked",
+        "url": "https://coolcode.ca/foodaccessatlas/data/status.json",
+        "path": [
+          "checked_at"
+        ],
+        "count_at": {
+          "path": [
+            "count"
+          ],
+          "unit": "listed food bank contacts"
+        }
+      }
+    ]
+  },
+  "result_directory": {
+    "path": "places/",
+    "title": "Food bank contacts by B.C. region"
+  },
+  "use_cases": [
+    {
+      "path": "places/lower-mainland/",
+      "title": "Lower Mainland food bank contacts"
+    },
+    {
+      "path": "places/vancouver-island/",
+      "title": "Vancouver Island food bank contacts"
+    },
+    {
+      "path": "places/okanagan/",
+      "title": "Okanagan food bank contacts"
+    }
+  ],
+  "dataset": {
+    "title": "British Columbia food bank contact listings",
+    "file": "data/directory.json",
+    "format": "JSON",
+    "section": "dataset"
   }
 }

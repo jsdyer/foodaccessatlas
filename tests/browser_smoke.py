@@ -1,74 +1,71 @@
-"""Exercise the built starter at a project subpath in Chromium."""
+"""Exercise real searches, mobile layout and phone links from the built application."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
-import shutil
-import tempfile
+import json
+import os
 import sys
-import threading
-from playwright.sync_api import sync_playwright
+from pathlib import Path
+from threading import Thread
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from build import build
+from playwright.sync_api import expect, sync_playwright
+
+ROOT=Path(__file__).resolve().parents[1]
 
 
-class QuietHandler(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self,*args):
         pass
 
 
 def main():
-    screenshots = ROOT / "browser-checks"
+    sys.path.insert(0,str(ROOT/'scripts'))
+    from build import view_record
+    snapshot=json.loads((ROOT/'web/data/directory.json').read_text())
+    corrections=json.loads((ROOT/'web/reviewed.json').read_text())
+    records=[view_record(r,corrections) for r in snapshot['records']]
+    example=next((r for r in records if r['city']=='Surrey'),records[0])
+    screenshots=ROOT/'browser-checks'
     screenshots.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory() as temporary:
-        shutil.copytree(ROOT / "dist", Path(temporary) / "example-tool")
-        example = Path(temporary) / "preset-fixture"
-        example.mkdir()
-        shutil.copytree(ROOT / "web", example / "web")
-        shutil.copytree(ROOT / "examples/common-pages", example / "common-pages")
-        for name in ("tool.json", "README.md"):
-            shutil.copyfile(ROOT / name, example / name)
-        build(example)
-        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=temporary))
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        try:
-            with sync_playwright() as p:
-                browser = p.chromium.launch()
-                page = browser.new_page(viewport={"width": 1280, "height": 1000})
-                errors = []
-                page.on("pageerror", lambda error: errors.append(str(error)))
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").input_value() == "Halifax\nLangley\nHalifax\nVancouver"
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert "1 duplicate removed" in page.locator("#status").inner_text()
-                page.locator("#input").fill('<img src=x onerror="alert(1)">\n<img src=x onerror="alert(1)">')
-                assert page.locator("#output").input_value() == '<img src=x onerror="alert(1)">'
-                assert page.locator("img").count() == 0
-                page.locator("#clear").click()
-                assert page.locator("#output").input_value() == ""
-                assert "Paste one item per line" in page.locator("#status").inner_text()
-                page.locator("#sample").click()
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
-                page.set_viewport_size({"width": 390, "height": 844})
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").bounding_box()["y"] < 844
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-                page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
-                page.goto(f"http://127.0.0.1:{server.server_port}/preset-fixture/dist/remove-duplicate-cities/")
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.locator("#input").fill("Surrey\nSurrey\nOttawa")
-                assert page.locator("#output").input_value() == "Surrey\nOttawa"
-                page.get_by_role("button", name="Restore example").click()
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                assert not errors, errors
-                browser.close()
-            print("Browser checks passed: project subpath, sample, clear, safe text and mobile layout")
-        finally:
-            server.shutdown()
+    server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=ROOT/'dist'))
+    Thread(target=server.serve_forever,daemon=True).start()
+    base=f'http://127.0.0.1:{server.server_port}'
+    try:
+        with sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+            for width in (390,1280):
+                page=browser.new_page(viewport={'width':width,'height':850})
+                page.goto(base)
+                query=page.get_by_role('searchbox')
+                expect(query).to_be_visible()
+                assert query.bounding_box()['y']<800
+                calls=[]
+                page.on('request',lambda req:calls.append(req.url))
+                page.context.set_offline(True)
+                query.fill(example['city'])
+                selected=page.locator('#site-'+example['id'])
+                expect(selected).to_be_visible()
+                expect(selected).to_contain_text(example['name'])
+                for record in records:
+                    if 'review' not in record:
+                        continue
+                    query.fill(record['name'])
+                    selected=page.locator('#site-'+record['id'])
+                    expect(selected).to_contain_text(record[record['review']['field']])
+                    expect(selected).not_to_contain_text(record['review']['archive'])
+                query.fill('zzzzz')
+                expect(page.locator('#empty')).to_be_visible()
+                assert page.locator('#empty a').count()==2
+                page.locator('#clear').click()
+                expect(query).to_have_value('')
+                assert not any('langley' in u.lower() or 'surrey' in u.lower() for u in calls)
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                query.fill(example['city'])
+                page.screenshot(path=screenshots/f'directory-{width}.png')
+                page.close()
+            browser.close()
+    finally:
+        server.shutdown()
 
 
-if __name__ == "__main__":
+if __name__=='__main__':
     main()

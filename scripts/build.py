@@ -1,138 +1,146 @@
-#!/usr/bin/env python3
-"""Build a browser tool using Python's standard library; no network required."""
+"""Render the checked directory and selected regional guides without network access."""
+from datetime import date
 from html import escape
 import json
 from pathlib import Path
 import re
 import shutil
+from string import Template
 import tempfile
-from urllib.parse import urlsplit
+from xml.etree import ElementTree as ET
 
+from refresh import ROOT, CATALOGUE, LICENCE
 from search_metadata import add_search_metadata
 
-ROOT = Path(__file__).resolve().parents[1]
-SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+HOST = 'https://coolcode.ca'
+BC = 'https://foodbanksbc.com/find-a-food-bank/'
+CANADA = 'https://foodbankscanada.ca/find-a-food-bank/'
 
 
-def metadata(root=ROOT):
-    tool = json.loads((root / "tool.json").read_text(encoding="utf-8"))
-    required = {"id", "title", "description", "category", "tags", "icon", "url", "source", "hosting", "access", "data_info"}
-    if not isinstance(tool, dict) or set(tool) != required:
-        raise ValueError("tool.json has missing or unknown fields")
-    for key in required - {"tags", "data_info"}:
-        if not isinstance(tool[key], str) or not tool[key].strip():
-            raise ValueError(f"tool.json: {key} must be a nonempty string")
-    if not SLUG.fullmatch(tool["id"]) or tool["url"] != f'/{tool["id"]}/' or tool["hosting"] != "project":
-        raise ValueError("Use a lowercase tool ID, matching /id/ URL and project hosting")
-    if not isinstance(tool["tags"], list) or not all(isinstance(t, str) and t.strip() for t in tool["tags"]):
-        raise ValueError("tags must be an array of nonempty strings")
-    if tool["access"] != "browser":
-        raise ValueError("This starter produces an immediately usable browser tool; use access: browser")
-    info = tool["data_info"]
-    if (not isinstance(info, dict) or info.get("mode") not in ("snapshot", "live", "local", "reference", "mixed")
-            or not isinstance(info.get("detail"), str) or not info["detail"].strip()):
-        raise ValueError("Describe the tool's inputs for its homepage card in data_info")
-    guide = (root / "README.md").read_text(encoding="utf-8")
-    begin, end = "<!-- coolcode:guide -->", "<!-- /coolcode:guide -->"
-    if guide.count(begin) != 1 or guide.count(end) != 1 or not guide.partition(begin)[2].partition(end)[0].strip() or guide.index(begin) > guide.index(end):
-        raise ValueError("Include a practical README note between the coolcode:guide markers")
-    source = urlsplit(tool["source"])
-    if source.scheme != "https" or not source.hostname or source.username is not None or any(c.isspace() for c in tool["source"]) or "\\" in tool["source"]:
-        raise ValueError("source must be an HTTPS URL without credentials or whitespace")
-    return tool
+def date_label(value):
+    return date.fromisoformat(value[:10]).strftime('%B %d, %Y').replace(' 0', ' ')
 
 
-def read_common_pages(root):
-    directory = root / "common-pages"
-    path = directory / "manifest.json"
-    if not path.exists():
-        return []
-    if directory.is_symlink() or path.is_symlink():
-        raise ValueError("Common-use definitions must not be symlinks")
-    entries = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(entries, list):
-        raise ValueError("Expected a list of common-use pages")
-    seen = set()
-    for entry in entries:
-        if not isinstance(entry, dict) or set(entry) != {"slug", "title", "description"}:
-            raise ValueError("Each common-use page needs a slug, title and description")
-        if not all(isinstance(v, str) and v.strip() for v in entry.values()):
-            raise ValueError("Empty or invalid common-use page field")
-        slug = entry["slug"]
-        if not SLUG.fullmatch(slug) or slug in seen:
-            raise ValueError("Common-use slugs must be safe, unique directory names")
-        seen.add(slug)
-    return entries
+def navigation(groups, prefix):
+    return ''.join(f'<a href="{prefix}/places/{g["slug"]}/">{escape(g["name"])}</a>' for g in groups)
 
 
-def render_page(page, tool, asset_prefix):
-    page = page.replace("{{ASSET_PREFIX}}", asset_prefix)
-    for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
-        placeholder = "{{" + token + "}}"
-        if placeholder not in page:
-            raise ValueError(f"Missing template placeholder: {placeholder}")
-        page = page.replace(placeholder, escape(tool[key], quote=True))
-    slug = tool["id"]
-    on_coolcode = (
-        slug != "coolcode-tool-template"
-        and tool["source"].rstrip("/") == f"https://github.com/jsdyer/{slug}"
-    )
-    site_markup = {
-        "{{COMMITMENTS}}": ('<p data-coolcode-commitments><small>No CoolCode account · No ads · '
-                            '<a href="/about/#our-commitments">How CoolCode works</a></small></p>'),
-        "{{VISIT_COUNTER}}": '<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>',
-        "{{ISSUE_LINK}}": f'<a href="https://coolcode.ca/report/?tool={slug}" referrerpolicy="no-referrer">Report an issue</a>',
-    }
-    for placeholder, markup in site_markup.items():
-        if placeholder not in page:
-            raise ValueError(f"Missing template placeholder: {placeholder}")
-        page = page.replace(placeholder, markup if on_coolcode else "")
-    if re.search(r"\{\{[A-Z_]+\}\}", page):
-        raise ValueError("Unresolved template placeholder in web/index.html")
-    return add_search_metadata(page, tool)
+def view_record(record, overrides):
+    row = dict(record)
+    item = overrides.get(row['id'])
+    if item and row['name'] == item['name'] and row['city'] == item['city'] and row[item['field']] == item['archive']:
+        row[item['field']] = item['value']
+        row['review'] = item
+    return row
+
+
+def card(row):
+    rid, city, name, phone, street, website = [row[k] for k in ('id','city','name','phone','street','website')]
+    review = row.get('review')
+    link = review['url'] if review else website
+    digits = re.sub(r'\D', '', phone)
+    if len(digits) == 10:
+        call = f'<a class="call" href="tel:+1{digits}">Call {escape(phone)}</a>'
+    elif phone:
+        call = '<span>Phone: ' + escape(phone) + '</span>'
+    else:
+        call = '<span>No phone listed</span>'
+    if link:
+        call += f'<a href="{escape(link)}" rel="external noreferrer">' + ('Provider contact page' if review else 'Listed website') + '</a>'
+    location = escape(street) if street else 'Call to confirm the pickup address.'
+    label = 'Provincial record ' + date_label(row['updated']) if row['updated'] else 'Provincial record date unavailable'
+    note = ''
+    if review:
+        item = 'Street address' if review['field'] == 'street' else 'Phone'
+        note = f'<p class="note">{item} from the <a href="{escape(review["url"])}">provider</a>, checked {date_label(review["reviewed"])}.</p>'
+    terms = escape(' '.join((name,city,street)), quote=True)
+    return (f'<li class="card" id="site-{rid}" data-terms="{terms}" data-street="{"yes" if street else "no"}" '
+            f'data-website="{"yes" if link else "no"}"><span class="city">{escape(city)}</span><h3>{escape(name)}</h3>'
+            f'<p>{location}</p><div class="actions">{call}</div>{note}<p class="date">{label}</p></li>')
+
+
+def validated_groups(config):
+    names = set()
+    for group in config:
+        slug = group['slug']
+        if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*',slug) or slug in names or not group['cities'] or not group['source_url'].startswith('https://'):
+            raise ValueError('Invalid regional guide ' + slug)
+        names.add(slug)
+    return config
 
 
 def build(root=ROOT):
-    tool = metadata(root)
-    output = root / "dist"
-    if output.is_symlink():
-        raise ValueError("dist must not be a symlink")
-    web = root / "web"
-    if web.is_symlink() or any(p.is_symlink() for p in web.rglob("*")):
-        raise ValueError("web/ must not contain symlinks")
-    with tempfile.TemporaryDirectory(prefix="coolcode-tool-") as temporary:
-        stage = Path(temporary) / "site"
-        shutil.copytree(web, stage)
-        index = stage / "index.html"
-        page = index.read_text(encoding="utf-8")
-        common = read_common_pages(root)
-        links = ' · '.join(f'<a href="./{entry["slug"]}/">{escape(entry["title"])}</a>' for entry in common)
-        marker = "<!-- common-use-links -->"
-        if common and marker not in page:
-            raise ValueError("Add the common-use-links marker to the main page")
-        page = page.replace(marker, f'<nav aria-label="Common uses">{links}</nav>' if common else "")
-        index.write_text(render_page(page, tool, "./"), encoding="utf-8")
-        for entry in common:
-            directory = stage / entry["slug"]
-            if directory.exists():
-                raise ValueError(f"Common-use route collides with web content: {entry['slug']}")
-            directory.mkdir()
-            definition = root / "common-pages" / (entry["slug"] + ".html")
-            if definition.is_symlink():
-                raise ValueError("Common-use HTML must not be a symlink")
-            preset = dict(tool, title=entry["title"], description=entry["description"],
-                          url=f'{tool["url"]}{entry["slug"]}/')
-            body = render_page(definition.read_text(encoding="utf-8"), preset, "../")
-            (directory / "index.html").write_text(body, encoding="utf-8")
-        (stage / ".nojekyll").touch()
-        if output.exists():
-            shutil.rmtree(output)
-        shutil.copytree(stage, output)
-    print(f'Built dist/ for {tool["id"]}')
+    web, out = root/'web', root/'dist'
+    tool = json.loads((root/'tool.json').read_text())
+    data = json.loads((web/'data/directory.json').read_text())
+    corrections = json.loads((web/'reviewed.json').read_text())
+    rows = [view_record(row, corrections) for row in data['records']]
+    config = validated_groups(json.loads((web/'places.json').read_text()))
+    groups = [dict(g, rows=[r for r in rows if r['city'] in g['cities']]) for g in config]
+    groups = [g for g in groups if g['rows']]
+    checked = date_label(data['checked_at'])
+    dates = sorted({r['updated'] for r in rows if r['updated']})
+    date_range = 'unavailable' if not dates else ' to '.join(date_label(d) for d in dict.fromkeys((dates[0],dates[-1])))
+    base_url = tool['url']
+    all_url = HOST + base_url
+    template = Template((web/'index.html').read_text())
+    pages = []
+    with tempfile.TemporaryDirectory() as work:
+        stage = Path(work)
+        for name in ('style.css','model.mjs','app.mjs'):
+            shutil.copyfile(web/name, stage/name)
+        (stage/'data').mkdir()
+        shutil.copyfile(web/'data/directory.json',stage/'data/directory.json')
+        status = dict(checked_at=data['checked_at'], count=len(rows), localities=len({r['city'] for r in rows}),
+                      oldest_record_date=dates[0] if dates else None, latest_record_date=dates[-1] if dates else None)
+        (stage/'data/status.json').write_text(json.dumps(status,indent=2)+'\n')
+        def save(path, content, title, description, datasets=()):
+            pt = dict(tool, url=base_url+path, title=title, description=description)
+            folder = stage/path
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder/'index.html').write_text(add_search_metadata(content,pt,datasets=datasets))
+            pages.append(HOST+pt['url'])
+        def directory(path, title, heading, lead, selection, desc, prefix, datasets=()):
+            links = navigation(groups,prefix)
+            if path:
+                links += f'<a href="{prefix}/">All B.C. listings</a>'
+            rendered = template.substitute(title=escape(title), description=escape(desc), heading=escape(heading), lead=lead,
+                        base=prefix, list_heading='Search these contacts' if path else 'Search the directory',
+                        count=f'{len(selection)} food bank contacts', cards=''.join(card(r) for r in selection),
+                        guides=links, checked=checked, dates=date_range)
+            save(path,rendered,title,desc,datasets)
+        dataset = {'@type':'Dataset','@id':all_url+'#directory','name':'British Columbia food bank contact directory',
+                   'description':'Government of British Columbia food bank contacts, grouped by the locality listed in each record.',
+                   'creator':{'@type':'Organization','name':'Government of British Columbia'},'license':LICENCE,'isBasedOn':CATALOGUE,
+                   'spatialCoverage':'British Columbia, Canada'}
+        directory('','Find a food bank in British Columbia','Find a food bank in B.C.',
+                  f'Search {len(rows)} listed organizations across {status["localities"]} communities. Find a phone number, check the record date and contact the provider before visiting.',
+                  rows,tool['description'],'.',(dataset,))
+        for g in groups:
+            title = f'{g["name"]} food bank contacts'
+            desc = f'Phone numbers and listed addresses for {len(g["rows"])} food bank contacts in selected {g["name"]} communities.'
+            lead = escape(g['note']) + ' <a href="' + escape(g['source_url']) + '">' + escape(g['source_name']) + '</a>.'
+            directory(f'places/{g["slug"]}/',title,title,lead,g['rows'],desc,'../..')
+        summary = ''.join(f'<li class="card"><h2><a href="./{g["slug"]}/">{escape(g["name"])}</a></h2>'
+             f'<p>{len(g["rows"])} contacts in {len(set(r["city"] for r in g["rows"]))} listed communities · '
+             f'{escape(", ".join(sorted(set(r["city"] for r in g["rows"]))))}</p></li>' for g in groups)
+        title = 'British Columbia food bank contacts by region'
+        desc = 'Browse selected groups of B.C. communities and call a listed food bank to confirm its service area and intake.'
+        index = f"""<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Food Access Atlas</title><meta name="description" content="{desc}"><link rel="stylesheet" href="../style.css"></head><body><header><div class="inner"><a href="https://coolcode.ca/">CoolCode.ca</a> / <a href="../">Food Access Atlas</a></div></header><main class="inner"><div class="intro"><h1>{title}</h1><p class="lead">{desc}</p><p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p></div><p class="lead">The full <a href="../">B.C. directory</a> includes all {len(rows)} contacts from the provincial file checked {checked}. These guides cover selected localities.</p><ul class="list">{summary}</ul><p class="lead">For help elsewhere, use the <a href="{CANADA}">national food bank locator</a>.</p></main></body></html>"""
+        save('places/',index,title,desc)
+        ns='http://www.sitemaps.org/schemas/sitemap/0.9'
+        sitemap = ET.Element('urlset',xmlns=ns)
+        for url in pages:
+            ET.SubElement(ET.SubElement(sitemap,'url'),'loc').text=url
+        ET.ElementTree(sitemap).write(stage/'sitemap.xml',encoding='utf-8',xml_declaration=True)
+        (stage/'.nojekyll').touch()
+        if out.is_symlink():
+            raise ValueError('dist cannot be a symlink')
+        if out.exists():
+            shutil.rmtree(out)
+        shutil.copytree(stage,out)
+    print(f'Built {len(pages)} pages for {len(rows)} provincial food bank records')
 
 
-if __name__ == "__main__":
-    try:
-        build()
-    except (OSError, ValueError) as exc:
-        raise SystemExit(f"Build failed: {exc}")
+if __name__ == '__main__':
+    build()
