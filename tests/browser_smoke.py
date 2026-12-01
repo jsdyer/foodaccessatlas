@@ -50,8 +50,12 @@ def main():
                         continue
                     query.fill(record['name'])
                     selected=page.locator('#site-'+record['id'])
-                    expect(selected).to_contain_text(record[record['review']['field']])
-                    expect(selected).not_to_contain_text(record['review']['archive'])
+                    for field, change in record['review']['fields'].items():
+                        if field=='website':
+                            assert selected.locator('a').evaluate_all('(links) => links.map(a=>a.href)').count(change['value'])>0
+                        else:
+                            expect(selected).to_contain_text(change['value'])
+                            expect(selected).not_to_contain_text(change['archive'])
                 query.fill('zzzzz')
                 expect(page.locator('#empty')).to_be_visible()
                 assert page.locator('#empty a').count()==2

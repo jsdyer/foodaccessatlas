@@ -1,4 +1,96 @@
 {
- "144":{"name":"Surrey Food Bank","city":"Surrey","field":"street","archive":"10732 City Parkway","value":"Unit 1, 13478 78th Avenue","reviewed":"2026-12-01","url":"https://surreyfoodbank.org/clients/"},
- "151":{"name":"Sources Langley Food Bank","city":"Langley","field":"phone","archive":"604-531-8168","value":"604-532-5290","reviewed":"2026-12-01","url":"https://www.sourcesbc.ca/our-services/sources-langley-food-bank/"}
+  "144": {
+    "name": "Surrey Food Bank",
+    "city": "Surrey",
+    "fields": {
+      "street": {
+        "archive": "10732 City Parkway",
+        "value": "Unit 1, 13478 78th Avenue"
+      }
+    },
+    "reviewed": "2026-12-01",
+    "url": "https://surreyfoodbank.org/clients/"
+  },
+  "151": {
+    "name": "Sources Langley Food Bank",
+    "city": "Langley",
+    "fields": {
+      "phone": {
+        "archive": "604-531-8168",
+        "value": "604-532-5290"
+      }
+    },
+    "reviewed": "2026-12-01",
+    "url": "https://www.sourcesbc.ca/our-services/sources-langley-food-bank/"
+  },
+  "199": {
+    "name": "Vernon Food Bank",
+    "city": "Vernon",
+    "fields": {
+      "street": {
+        "archive": "3303 32 Ave",
+        "value": "5400 24th Street"
+      }
+    },
+    "reviewed": "2026-12-01",
+    "url": "https://vernonhouseofhope.com/food-bank"
+  },
+  "131": {
+    "name": "Columbia Valley Food Bank",
+    "city": "Invermere",
+    "fields": {
+      "street": {
+        "archive": "201 7th Avenue (Basement)",
+        "value": "201B 7th Avenue"
+      },
+      "website": {
+        "archive": "http://familydynamix.ca/our-services/food/columbia-valley-food-bank/",
+        "value": "https://www.cvfoodbank.ca/contact-us/"
+      }
+    },
+    "reviewed": "2026-12-01",
+    "url": "https://www.cvfoodbank.ca/contact-us/",
+    "note": "This is the provider’s main office."
+  },
+  "159": {
+    "name": "Eagle Valley Community Food Bank",
+    "city": "Sicamous",
+    "fields": {
+      "website": {
+        "archive": "https://www.sites.google.com/site/sicamousresourcectr/Home/about-us/contact-us",
+        "value": "https://eaglevalleysupport.ca/services/food-security/"
+      }
+    },
+    "reviewed": "2026-12-01",
+    "url": "https://eaglevalleysupport.ca/services/food-security/"
+  },
+  "158": {
+    "name": "Hornby Island Food Bank",
+    "city": "Hornby Island",
+    "fields": {
+      "phone": {
+        "archive": "250-335-1629",
+        "value": "250-338-0615"
+      },
+      "website": {
+        "archive": "https://hornbyeducation.com/2015/12/10/hornby-island-food-bank/",
+        "value": "https://comoxvalleyfoodbank.ca/2026/08/hornby-island-food-bank/"
+      }
+    },
+    "reviewed": "2026-12-01",
+    "url": "https://comoxvalleyfoodbank.ca/2026/08/hornby-island-food-bank/",
+    "note": "Call Comox Valley Food Bank, the managing organization, for Hornby Island service details."
+  },
+  "156": {
+    "name": "Ladysmith Food Bank",
+    "city": "Ladysmith",
+    "fields": {
+      "website": {
+        "archive": "http://www.lrca.ca/programs/food-bank/",
+        "value": "https://www.lrca.ca/programs/food-security/food-pantry/"
+      }
+    },
+    "reviewed": "2026-12-01",
+    "url": "https://www.lrca.ca/programs/food-security/food-pantry/"
+  }
 }

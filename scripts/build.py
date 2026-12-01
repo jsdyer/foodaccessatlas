@@ -28,9 +28,14 @@ def navigation(groups, prefix):
 def view_record(record, overrides):
     row = dict(record)
     item = overrides.get(row['id'])
-    if item and row['name'] == item['name'] and row['city'] == item['city'] and row[item['field']] == item['archive']:
-        row[item['field']] = item['value']
-        row['review'] = item
+    if item and row['name'] == item['name'] and row['city'] == item['city']:
+        applied = {}
+        for field, change in item['fields'].items():
+            if row[field] == change['archive']:
+                row[field] = change['value']
+                applied[field] = change
+        if applied:
+            row['review'] = dict(item, fields=applied)
     return row
 
 
@@ -51,8 +56,10 @@ def card(row):
     label = 'Provincial record ' + date_label(row['updated']) if row['updated'] else 'Provincial record date unavailable'
     note = ''
     if review:
-        item = 'Street address' if review['field'] == 'street' else 'Phone'
-        note = f'<p class="note">{item} from the <a href="{escape(review["url"])}">provider</a>, checked {date_label(review["reviewed"])}.</p>'
+        labels = {'street':'street address','phone':'phone','website':'website'}
+        changed = ' and '.join(labels[field] for field in review['fields']).capitalize()
+        extra = ' ' + escape(review['note']) if review.get('note') else ''
+        note = f'<p class="note">{changed} from the <a href="{escape(review["url"])}">provider</a>, checked {date_label(review["reviewed"])}.{extra}</p>'
     terms = escape(' '.join((name,city,street)), quote=True)
     return (f'<li class="card" id="site-{rid}" data-terms="{terms}" data-street="{"yes" if street else "no"}" '
             f'data-website="{"yes" if link else "no"}"><span class="city">{escape(city)}</span><h3>{escape(name)}</h3>'
@@ -90,7 +97,19 @@ def build(root=ROOT):
         for name in ('style.css','model.mjs','app.mjs'):
             shutil.copyfile(web/name, stage/name)
         (stage/'data').mkdir()
-        shutil.copyfile(web/'data/directory.json',stage/'data/directory.json')
+        public_records = []
+        for row in rows:
+            contact = dict(row)
+            review = contact.pop('review', None)
+            if review:
+                contact['website'] = review['url']
+                contact['provider_review'] = dict(source=review['url'], checked=review['reviewed'],
+                                                  fields=list(review['fields']))
+                if review.get('note'):
+                    contact['provider_review']['note'] = review['note']
+            public_records.append(contact)
+        public_snapshot = dict(checked_at=data['checked_at'], source=CATALOGUE, license=LICENCE, records=public_records)
+        (stage/'data/directory.json').write_text(json.dumps(public_snapshot,ensure_ascii=False,indent=2)+'\n')
         status = dict(checked_at=data['checked_at'], count=len(rows), localities=len({r['city'] for r in rows}),
                       oldest_record_date=dates[0] if dates else None, latest_record_date=dates[-1] if dates else None)
         (stage/'data/status.json').write_text(json.dumps(status,indent=2)+'\n')

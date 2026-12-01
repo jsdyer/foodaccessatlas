@@ -13,7 +13,7 @@ from refresh import extract
 
 class DirectoryTests(unittest.TestCase):
     def test_review_is_scoped_to_the_exact_listed_identity_and_old_value(self):
-        overrides={'5':dict(name='Bank',city='City',field='phone',archive='old',value='new')}
+        overrides={'5':dict(name='Bank',city='City',fields={'phone':dict(archive='old',value='new')})}
         raw=dict(id='5',name='Bank',city='City',phone='old')
         self.assertEqual(view_record(raw,overrides)['phone'],'new')
         self.assertEqual(view_record(dict(raw,phone='fresh'),overrides)['phone'],'fresh')
