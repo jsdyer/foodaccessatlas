@@ -1,12 +1,16 @@
 # Food Access Atlas
 
-[Find a food bank in British Columbia](https://coolcode.ca/foodaccessatlas/). Search the provincial directory by community, organization or street. Show listings with a street address or website, phone the organization or check its linked site. The page includes the contacts in its HTML and works without JavaScript. Filters work locally after the page has loaded.
+[Find a food bank or local referral](https://coolcode.ca/foodaccessatlas/). Choose a province or territory and search the B.C. directory and selected contacts elsewhere by community, organization or street. Show listings with a street address or website, phone the organization or check its linked site. The page includes the contacts in its HTML and works without JavaScript. Filters work locally after the page has loaded.
 
 <!-- coolcode:guide -->
-Find a B.C. food bank by community or organization. In the Lower Mainland guide, search Surrey to see the provincial listings and their phone numbers. Check the source record’s date and call to confirm intake and the pickup address. For another province or a missing listing, use the Food Banks Canada locator.
+Choose a province or territory and search by community. Try Halifax for a food bank and a province-wide referral, or Surrey for B.C. listings. The weekly provincial feed covers British Columbia. Selected numbers elsewhere include meal programs and referral lines, each with a dated source. Call before visiting and use the national locator for communities missing from the list.
 <!-- /coolcode:guide -->
 
 ## Source and coverage
+
+[Selected contacts outside B.C.](https://coolcode.ca/foodaccessatlas/places/across-canada/) cover individual communities in the other nine provinces and three territories. Some services refer callers to local providers. Only use a listed street as a starting point and confirm where to go. Each card links to the organization or referral directory consulted. A review date records a website check. Nobody has called these numbers on your behalf. The selection is incomplete and does not receive automatic updates. Its [separate JSON file](https://coolcode.ca/foodaccessatlas/data/contacts.json) keeps these contacts outside the provincial dataset, licence and weekly check totals.
+
+### British Columbia
 
 Contains information licensed under the [Open Government Licence – British Columbia](https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc). Source: Government of British Columbia, GeoBC, [Food Banks](https://catalogue.data.gov.bc.ca/dataset/food-banks), layer `WHSE_IMAGERY_AND_BASE_MAPS.GSR_FOOD_BANKS_SV`. Food Access Atlas is independent of the source publisher. This is a contact directory. A locality in the source identifies the listed organization, not a service boundary. The source provides no application requirements, appointment availability, confirmed opening hours or stock. Only the separate source street field is displayed; a mailing address or coordinates may not correspond to a distribution site. Older source websites can change. The [provincial](https://foodbanksbc.com/find-a-food-bank/) and [national](https://foodbankscanada.ca/find-a-food-bank/) associations maintain their own locators.
 
@@ -19,5 +23,7 @@ Python 3.11+ and Node 20+ suffice for a local build. The committed snapshot make
 Run `node --test tests/*.test.mjs`, `python3 -m unittest discover -s tests -v` and `python3 scripts/build.py`. For browser testing, install `tests/browser-requirements.txt` and Chromium via Playwright, then run `python3 tests/browser_smoke.py`. Preview using `python3 -m http.server 8000 --directory dist`. Push tested changes to `main`; GitHub Pages must use **GitHub Actions**. The Pages workflow publishes `dist/` after its checks pass. The weekly refresh and its inactivity guard both accept manual dispatch.
 
 ## Expand or customize
+
+For a contact outside B.C., review a public provider or referral page and add a row to `web/data/contacts.json`. Use a unique lowercase `local-` ID, two-letter province or territory code, community, organization, published service phone or 211 referral, HTTPS source URL, review date and practical note. Leave the street blank when only an office or mailing address is known. When rechecking, verify the number, referral role and pickup directions before advancing that row’s date. Run the checks above and publish through main. The province filter, counts, combined search and separate guide rebuild from the records.
 
 Edit `web/places.json` to add a selected-community guide. Give it a unique lowercase slug, a name, a list of official locality spellings, context specific to the area, and an authoritative link. Run the offline build and check `dist/places/<slug>/index.html` and `dist/sitemap.xml`. Regions are editorial starting points; the province-wide directory always includes all valid records regardless of this configuration. Keep a regional guide only if a meaningful set of source contacts exists. The generated `data/status.json` reports the successful check, counts and source date range from the selected snapshot. The hub can monitor it without retrieving the full dataset.

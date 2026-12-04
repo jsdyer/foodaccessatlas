@@ -262,3 +262,15 @@ footer .inner {
   margin:0 0 .45rem;
   font-size:.94rem;
 }
+#province {
+  display:block;
+  width:100%;
+  max-width:100%;
+  font:inherit;
+  padding:.55rem;
+  color:inherit;
+  background:white;
+  border:1px solid var(--ink);
+  border-radius:.25rem;
+  margin:.3rem 0 .8rem;
+}

@@ -1,0 +1,233 @@
+[
+  {
+    "id": "local-calgary-food-bank",
+    "province": "AB",
+    "city": "Calgary",
+    "name": "Calgary Food Bank",
+    "phone": "403-253-2055",
+    "street": "",
+    "note": "Call to request a first emergency hamper and arrange pickup.",
+    "website": "https://www.calgaryfoodbank.com/needfood/",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-edmontons-food-bank",
+    "province": "AB",
+    "city": "Edmonton",
+    "name": "Edmonton’s Food Bank",
+    "phone": "780-425-4190",
+    "street": "",
+    "note": "Call the hamper line to arrange a pickup location.",
+    "website": "https://www.edmontonsfoodbank.com/need-help/hamper-order",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-regina-foodbank",
+    "province": "SK",
+    "city": "Regina",
+    "name": "Regina Foodbank",
+    "phone": "306-791-6533",
+    "street": "",
+    "note": "General contact. Ask how to book food assistance.",
+    "website": "https://www.reginafoodbank.ca/contact-us",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-saskatoon-food-bank-learning-centre",
+    "province": "SK",
+    "city": "Saskatoon",
+    "name": "Saskatoon Food Bank & Learning Centre",
+    "phone": "306-664-6565",
+    "street": "",
+    "note": "Main office. Confirm where to collect emergency food.",
+    "website": "https://www.saskatoonfoodbank.org/contact",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-harvest-manitoba",
+    "province": "MB",
+    "city": "Winnipeg",
+    "name": "Harvest Manitoba",
+    "phone": "204-982-3671",
+    "street": "",
+    "note": "New Winnipeg clients can call this line. Returning clients can call 204-982-3660. Outside Winnipeg call 1-800-970-5559.",
+    "website": "https://www.harvestmanitoba.ca/about-us/contact-our-crew/",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-daily-bread-food-bank",
+    "province": "ON",
+    "city": "Toronto",
+    "name": "Daily Bread Food Bank",
+    "phone": "211",
+    "street": "",
+    "note": "Call 211 for a local referral. Daily Bread links to its network of neighbourhood food programs.",
+    "website": "https://www.dailybread.ca/contact/",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-ottawa-food-bank",
+    "province": "ON",
+    "city": "Ottawa",
+    "name": "Ottawa Food Bank",
+    "phone": "613-745-7001",
+    "street": "",
+    "note": "Ask for a nearby program or use the address finder on the provider page.",
+    "website": "https://www.ottawafoodbank.ca/get-help/",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-sun-youth",
+    "province": "QC",
+    "city": "Montréal",
+    "name": "Sun Youth",
+    "phone": "514-842-6822",
+    "street": "",
+    "note": "General contact. Use the food assistance page to request an appointment.",
+    "website": "https://sunyouth.org/food-assistance-program/",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-moisson-quebec-referral",
+    "province": "QC",
+    "city": "Québec City",
+    "name": "Moisson Québec referral",
+    "phone": "211",
+    "street": "",
+    "note": "Call 211 for a local food provider. Moisson Québec supplies partner organizations and directs individuals to this referral line.",
+    "website": "https://moissonquebec.com/aide-alimentaire/",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-greener-village",
+    "province": "NB",
+    "city": "Fredericton",
+    "name": "Greener Village",
+    "phone": "506-459-7461",
+    "street": "",
+    "note": "Ask about food bank registration and pickup.",
+    "website": "https://www.greenervillage.ca/contact/",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-peter-mckee-community-centre",
+    "province": "NB",
+    "city": "Moncton",
+    "name": "Peter McKee Community Centre",
+    "phone": "506-383-4281",
+    "street": "",
+    "note": "Main line. Ask for the food bank.",
+    "website": "https://petermckeecentre.ca/contact-us/",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-parker-street-food-and-furniture-bank",
+    "province": "NS",
+    "city": "Halifax",
+    "name": "Parker Street Food and Furniture Bank",
+    "phone": "902-425-2125",
+    "street": "2415 Maynard Street",
+    "note": "Check appointment and registration requirements before visiting.",
+    "website": "https://parkerstreet.org/food-bank/",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-feed-nova-scotia-referral",
+    "province": "NS",
+    "city": "Halifax and province-wide",
+    "name": "Feed Nova Scotia referral",
+    "phone": "211",
+    "street": "",
+    "note": "Call 211 for a referral anywhere in Nova Scotia or search the member map for food banks and meal programs.",
+    "website": "https://feednovascotia.ca/find-food/",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-amherst-food-assistance-network-association",
+    "province": "NS",
+    "city": "Amherst",
+    "name": "Amherst Food Assistance Network Association",
+    "phone": "902-661-0677",
+    "street": "5 King Street",
+    "note": "Confirm pickup with the provider. Listed by Feed Nova Scotia.",
+    "website": "https://feednovascotia.ca/find-food/",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-annapolis-royal-area-food-bank-society",
+    "province": "NS",
+    "city": "Annapolis Royal",
+    "name": "Annapolis Royal Area Food Bank Society",
+    "phone": "902-286-2036",
+    "street": "151 Ritchie Street",
+    "note": "Call ahead for distribution dates. Listed by Feed Nova Scotia.",
+    "website": "https://feednovascotia.ca/find-food/",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-antigonish-community-food-bank",
+    "province": "NS",
+    "city": "Antigonish",
+    "name": "Antigonish Community Food Bank",
+    "phone": "902-863-0611",
+    "street": "166 College Street",
+    "note": "Confirm pickup with the provider. Listed by Feed Nova Scotia.",
+    "website": "https://feednovascotia.ca/find-food/",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-upper-room-hospitality-ministry",
+    "province": "PE",
+    "city": "Charlottetown",
+    "name": "Upper Room Hospitality Ministry",
+    "phone": "902-892-7092",
+    "street": "",
+    "note": "Food bank line. Ask about registration and collection.",
+    "website": "https://www.urhm.org/contact-us/",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-bridges-to-hope",
+    "province": "NL",
+    "city": "St. John’s",
+    "name": "Bridges to Hope",
+    "phone": "709-722-9225",
+    "street": "37 Cookstown Road",
+    "note": "Use extension 227 for appointments. Check drop-in times and use the side entrance.",
+    "website": "https://bridgestohope.ca/food",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-food-bank-society-of-the-yukon",
+    "province": "YT",
+    "city": "Whitehorse",
+    "name": "Food Bank Society of the Yukon",
+    "phone": "867-393-2265",
+    "street": "306B Alexander Street",
+    "note": "Check first-visit requirements and pickup times on the provider page.",
+    "website": "https://yukonfoodbank.ca/get-food",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-yellowknife-food-bank",
+    "province": "NT",
+    "city": "Yellowknife",
+    "name": "Yellowknife Food Bank",
+    "phone": "867-920-3663",
+    "street": "",
+    "note": "Call to arrange an appointment. Listed by 211 Northwest Territories.",
+    "website": "https://nt.211.ca/detail/74694456/",
+    "checked": "2026-12-04"
+  },
+  {
+    "id": "local-qajuqturvik-community-food-centre",
+    "province": "NU",
+    "city": "Iqaluit",
+    "name": "Qajuqturvik Community Food Centre",
+    "phone": "867-979-4863",
+    "street": "",
+    "note": "Community food programs. Ask the office about meals and where to go.",
+    "website": "https://qajuqturvik.ca/en/contact",
+    "checked": "2026-12-04"
+  }
+]

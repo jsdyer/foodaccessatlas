@@ -7,11 +7,24 @@ import unittest
 from xml.etree import ElementTree as ET
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from build import build, ROOT, view_record
+from build import build, ROOT, view_record, checked_contacts, card
 from refresh import extract
 
 
 class DirectoryTests(unittest.TestCase):
+    def test_extra_contact_validation_and_provenance(self):
+        item = dict(id='local-example',province='ON',city='Example',name='Referral',
+                    phone='211',street='',note='Ask for a local provider.',
+                    website='https://example.org/',checked='2026-11-01')
+        self.assertIn('tel:211', card(checked_contacts([item])[0]))
+        self.assertIn('Source reviewed November 1, 2026', card(item))
+        with self.assertRaises(ValueError):
+            checked_contacts([item,item])
+        for change in [dict(website='javascript:alert(1)'),dict(province='BC'),
+                       dict(phone='123'),dict(checked='2026-02-31')]:
+            with self.assertRaises(ValueError):
+                checked_contacts([dict(item,**change)])
+
     def test_review_is_scoped_to_the_exact_listed_identity_and_old_value(self):
         overrides={'5':dict(name='Bank',city='City',fields={'phone':dict(archive='old',value='new')})}
         raw=dict(id='5',name='Bank',city='City',phone='old')
@@ -46,7 +59,11 @@ class DirectoryTests(unittest.TestCase):
             build(base)
             public=base/'dist'
             self.assertTrue((public/'data/status.json').exists())
+            self.assertEqual(json.loads((public/'data/status.json').read_text())['count'],1)
+            self.assertEqual(len(json.loads((public/'data/directory.json').read_text())['records']),1)
+            self.assertIn('Montréal',(public/'index.html').read_text())
             result=(public/'places/new-region/index.html').read_text()
+            self.assertNotIn('Montréal',result)
             self.assertIn('Test Community Pantry',result)
             self.assertIn('Call to confirm the pickup address',result)
             tree=ET.parse(public/'sitemap.xml')

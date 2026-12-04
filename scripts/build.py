@@ -39,30 +39,61 @@ def view_record(record, overrides):
     return row
 
 
+PROVINCES = dict(AB='Alberta', BC='British Columbia', MB='Manitoba', NB='New Brunswick',
+                 NL='Newfoundland and Labrador', NT='Northwest Territories', NS='Nova Scotia',
+                 NU='Nunavut', ON='Ontario', PE='Prince Edward Island', QC='Quebec',
+                 SK='Saskatchewan', YT='Yukon')
+
+
+def checked_contacts(records):
+    from urllib.parse import urlsplit
+    ids = set()
+    for r in records:
+        url = urlsplit(r['website'])
+        if (not re.fullmatch('local-[a-z0-9-]+', r['id']) or r['id'] in ids
+                or r['province'] not in PROVINCES or r['province'] == 'BC'
+                or not all(r[k].strip() for k in ('city','name','note'))
+                or url.scheme != 'https' or not url.hostname
+                or not re.fullmatch(r'211|[0-9]{3}-[0-9]{3}-[0-9]{4}', r['phone'])):
+            raise ValueError('Invalid or duplicate reviewed contact ' + r['id'])
+        date.fromisoformat(r['checked'])
+        ids.add(r['id'])
+    if not ids:
+        raise ValueError('Missing reviewed contacts')
+    return records
+
+
 def card(row):
     rid, city, name, phone, street, website = [row[k] for k in ('id','city','name','phone','street','website')]
     review = row.get('review')
     link = review['url'] if review else website
     digits = re.sub(r'\D', '', phone)
-    if len(digits) == 10:
+    province = row.get('province', 'BC')
+    if province != 'BC' and digits == '211':
+        call = '<a class="call" href="tel:211">Call 211 locally for a referral</a>'
+    elif len(digits) == 10:
         call = f'<a class="call" href="tel:+1{digits}">Call {escape(phone)}</a>'
     elif phone:
         call = '<span>Phone: ' + escape(phone) + '</span>'
     else:
         call = '<span>No phone listed</span>'
     if link:
-        call += f'<a href="{escape(link)}" rel="external noreferrer">' + ('Provider contact page' if review else 'Listed website') + '</a>'
+        call += f'<a href="{escape(link)}" rel="external noreferrer">' + ('Source and details' if province != 'BC' else 'Provider contact page' if review else 'Listed website') + '</a>'
     location = escape(street) if street else 'Call to confirm the pickup address.'
-    label = 'Provincial record ' + date_label(row['updated']) if row['updated'] else 'Provincial record date unavailable'
+    label = 'Provincial record ' + date_label(row['updated']) if row.get('updated') else 'Provincial record date unavailable'
     note = ''
     if review:
         labels = {'street':'street address','phone':'phone','website':'website'}
         changed = ' and '.join(labels[field] for field in review['fields']).capitalize()
         extra = ' ' + escape(review['note']) if review.get('note') else ''
         note = f'<p class="note">{changed} from the <a href="{escape(review["url"])}">provider</a>, checked {date_label(review["reviewed"])}.{extra}</p>'
-    terms = escape(' '.join((name,city,street)), quote=True)
-    return (f'<li class="card" id="site-{rid}" data-terms="{terms}" data-street="{"yes" if street else "no"}" '
-            f'data-website="{"yes" if link else "no"}"><span class="city">{escape(city)}</span><h3>{escape(name)}</h3>'
+    if province != 'BC':
+        label = 'Source reviewed ' + date_label(row['checked'])
+        location = escape(row['note']) + (' Listed address · ' + escape(street) if street else '')
+    aliases = {'PE':'PEI', 'NT':'NWT', 'NL':'Newfoundland Labrador', 'QC':'Québec'}
+    terms = escape(' '.join((name,city,street,province,PROVINCES[province],aliases.get(province,''))), quote=True)
+    return (f'<li class="card" id="site-{rid}" data-province="{province}" data-terms="{terms}" data-street="{"yes" if street else "no"}" '
+            f'data-website="{"yes" if link else "no"}"><span class="city">{escape(city)} · {province}</span><h3>{escape(name)}</h3>'
             f'<p>{location}</p><div class="actions">{call}</div>{note}<p class="date">{label}</p></li>')
 
 
@@ -82,6 +113,8 @@ def build(root=ROOT):
     data = json.loads((web/'data/directory.json').read_text())
     corrections = json.loads((web/'reviewed.json').read_text())
     rows = [view_record(row, corrections) for row in data['records']]
+    contacts = checked_contacts(json.loads((web/'data/contacts.json').read_text()))
+    combined = sorted(rows + contacts, key=lambda r:(r['city'].casefold(),r['name']))
     config = validated_groups(json.loads((web/'places.json').read_text()))
     groups = [dict(g, rows=[r for r in rows if r['city'] in g['cities']]) for g in config]
     groups = [g for g in groups if g['rows']]
@@ -97,6 +130,7 @@ def build(root=ROOT):
         for name in ('style.css','model.mjs','app.mjs'):
             shutil.copyfile(web/name, stage/name)
         (stage/'data').mkdir()
+        shutil.copyfile(web/'data/contacts.json', stage/'data/contacts.json')
         public_records = []
         for row in rows:
             contact = dict(row)
@@ -120,21 +154,29 @@ def build(root=ROOT):
             (folder/'index.html').write_text(add_search_metadata(content,pt,datasets=datasets))
             pages.append(HOST+pt['url'])
         def directory(path, title, heading, lead, selection, desc, prefix, datasets=()):
-            links = navigation(groups,prefix)
+            links = f'<a href="{prefix}/places/across-canada/">Selected contacts outside B.C.</a>' + navigation(groups,prefix)
+            provinces = sorted({r.get('province','BC') for r in selection},key=PROVINCES.get)
+            options = ''.join(f'<option value="{code}">{PROVINCES[code]}</option>' for code in provinces)
+            selector = ('<label for="province">Province or territory</label><select id="province">'
+                        '<option value="">All listed regions</option>' + options + '</select>') if len(provinces)>1 else ''
             if path:
-                links += f'<a href="{prefix}/">All B.C. listings</a>'
+                links += f'<a href="{prefix}/">All contacts</a>'
             rendered = template.substitute(title=escape(title), description=escape(desc), heading=escape(heading), lead=lead,
                         base=prefix, list_heading='Search these contacts' if path else 'Search the directory',
-                        count=f'{len(selection)} food bank contacts', cards=''.join(card(r) for r in selection),
+                        selector=selector, count=f'{len(selection)} food support contacts', cards=''.join(card(r) for r in selection),
                         guides=links, checked=checked, dates=date_range)
             save(path,rendered,title,desc,datasets)
         dataset = {'@type':'Dataset','@id':all_url+'#directory','name':'British Columbia food bank contact directory',
                    'description':'Government of British Columbia food bank contacts, grouped by the locality listed in each record.',
                    'creator':{'@type':'Organization','name':'Government of British Columbia'},'license':LICENCE,'isBasedOn':CATALOGUE,
                    'spatialCoverage':'British Columbia, Canada'}
-        directory('','Find a food bank in British Columbia','Find a food bank in B.C.',
-                  f'Search {len(rows)} listed organizations across {status["localities"]} communities. Find a phone number, check the record date and contact the provider before visiting.',
-                  rows,tool['description'],'.',(dataset,))
+        directory('','Canadian food bank contacts and local referrals','Find food help near you',
+                  f'Search {len(rows)} B.C. listings and {len(contacts)} selected contacts elsewhere in Canada. Call first to confirm service areas and pickup details. Some numbers connect you to a referral service.',
+                  combined,tool['description'],'.',(dataset,))
+        outside = 'Selected food support contacts outside British Columbia'
+        directory('places/across-canada/',outside,outside,
+                  'Choose a province or territory for selected local numbers, referral services and meal programs. Each listing has its own source and review date. Call before visiting.',
+                  sorted(contacts,key=lambda r:r['city']), 'Find local food support phone numbers and referral lines outside B.C. Check the listed source and call before visiting.', '../..')
         for g in groups:
             title = f'{g["name"]} food bank contacts'
             desc = f'Phone numbers and listed addresses for {len(g["rows"])} food bank contacts in selected {g["name"]} communities.'
@@ -143,9 +185,9 @@ def build(root=ROOT):
         summary = ''.join(f'<li class="card"><h2><a href="./{g["slug"]}/">{escape(g["name"])}</a></h2>'
              f'<p>{len(g["rows"])} contacts in {len(set(r["city"] for r in g["rows"]))} listed communities · '
              f'{escape(", ".join(sorted(set(r["city"] for r in g["rows"]))))}</p></li>' for g in groups)
-        title = 'British Columbia food bank contacts by region'
-        desc = 'Browse selected groups of B.C. communities and call a listed food bank to confirm its service area and intake.'
-        index = f"""<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Food Access Atlas</title><meta name="description" content="{desc}"><link rel="stylesheet" href="../style.css"></head><body><header><div class="inner"><a href="https://coolcode.ca/">CoolCode.ca</a> / <a href="../">Food Access Atlas</a></div></header><main class="inner"><div class="intro"><h1>{title}</h1><p class="lead">{desc}</p><p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p></div><p class="lead">The full <a href="../">B.C. directory</a> includes all {len(rows)} contacts from the provincial file checked {checked}. These guides cover selected localities.</p><ul class="list">{summary}</ul><p class="lead">For help elsewhere, use the <a href="{CANADA}">national food bank locator</a>.</p></main></body></html>"""
+        title = 'Food support contacts by region'
+        desc = 'Find selected Canadian food support contacts or browse regional B.C. guides. Call first to confirm service areas and intake.'
+        index = f"""<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Food Access Atlas</title><meta name="description" content="{desc}"><link rel="stylesheet" href="../style.css"></head><body><header><div class="inner"><a href="https://coolcode.ca/">CoolCode.ca</a> / <a href="../">Food Access Atlas</a></div></header><main class="inner"><div class="intro"><h1>{title}</h1><p class="lead">{desc}</p><p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p></div><p class="lead"><a href="./across-canada/">Browse {len(contacts)} selected contacts outside B.C.</a> or <a href="../">search all listings</a>.</p><h2>B.C. regional guides</h2><p>These guides cover selected localities from the {len(rows)} B.C. contacts checked {checked}.</p><ul class="list">{summary}</ul><p class="lead">For help elsewhere, use the <a href="{CANADA}">national food bank locator</a>.</p></main></body></html>"""
         save('places/',index,title,desc)
         ns='http://www.sitemaps.org/schemas/sitemap/0.9'
         sitemap = ET.Element('urlset',xmlns=ns)

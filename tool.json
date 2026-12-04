@@ -1,14 +1,28 @@
 {
   "id": "foodaccessatlas",
   "title": "Food Access Atlas",
-  "description": "Find a B.C. food bank by community, call a listed provider and check its contact details before visiting.",
+  "description": "Find a food bank, meal program or referral number in the B.C. directory and selected communities across Canada. Check the source and call before visiting.",
   "category": "places",
   "tags": [
     "food banks",
     "British Columbia",
     "food assistance",
     "community services",
-    "Canada"
+    "Canada",
+    "food support",
+    "referrals",
+    "Nova Scotia",
+    "Ontario",
+    "Alberta",
+    "Manitoba",
+    "Quebec",
+    "Saskatchewan",
+    "New Brunswick",
+    "Newfoundland and Labrador",
+    "Prince Edward Island",
+    "Yukon",
+    "Northwest Territories",
+    "Nunavut"
   ],
   "icon": "map",
   "url": "/foodaccessatlas/",
@@ -17,7 +31,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "GeoBC’s food bank directory provides community, phone, record date and any listed street address or website.",
+    "detail": "GeoBC supplies the weekly B.C. directory. Selected contacts elsewhere have individually dated reviews of provider and referral pages.",
     "cadence": "Checked weekly.",
     "probes": [
       {
@@ -37,9 +51,13 @@
   },
   "result_directory": {
     "path": "places/",
-    "title": "Food bank contacts by B.C. region"
+    "title": "Food support contacts by region"
   },
   "use_cases": [
+    {
+      "path": "places/across-canada/",
+      "title": "Selected food support contacts outside British Columbia"
+    },
     {
       "path": "places/lower-mainland/",
       "title": "Lower Mainland food bank contacts"
