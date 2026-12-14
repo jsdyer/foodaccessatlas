@@ -3,7 +3,7 @@
 [Find a food bank or local referral](https://coolcode.ca/foodaccessatlas/). Choose a province or territory and search the B.C. directory and selected contacts elsewhere by community, organization or street. Show listings with a street address or website, phone the organization or check its linked site. The page includes the contacts in its HTML and works without JavaScript. Filters work locally after the page has loaded.
 
 <!-- coolcode:guide -->
-Choose a province or territory and search by community. Try Halifax for a food bank and a province-wide referral, or Surrey for B.C. listings. The weekly provincial feed covers British Columbia. Selected numbers elsewhere include meal programs and referral lines, each with a dated source. Call before visiting and use the national locator for communities missing from the list.
+Choose a province or territory and search by community. Try Halifax for a food bank and a second call to a province-wide referral line. Choose Nova Scotia and search an unlisted community to see the referral even without a matching pantry. The weekly provincial feed covers British Columbia. Selected numbers elsewhere include meal programs and referral lines, each with a dated source. Call before visiting and use the national locator for communities missing from the list.
 <!-- /coolcode:guide -->
 
 ## Source and coverage
@@ -25,5 +25,7 @@ Run `node --test tests/*.test.mjs`, `python3 -m unittest discover -s tests -v` a
 ## Expand or customize
 
 For a contact outside B.C., review a public provider or referral page and add a row to `web/data/contacts.json`. Use a unique lowercase `local-` ID, two-letter province or territory code, community, organization, published service phone or 211 referral, HTTPS source URL, review date and practical note. Leave the street blank when only an office or mailing address is known. When rechecking, verify the number, referral role and pickup directions before advancing that row’s date. Run the checks above and publish through main. The province filter, counts, combined search and separate guide rebuild from the records.
+
+The call plan suggests up to two distinct published numbers for one locality, preferring direct contacts. A province-wide referral can appear even if search terms or street filters exclude its card. Set a reviewed contact ID in `web/contact-roles.json` to `meals`, `referral` or `regional-referral`. Only use that last role for verified province-wide services. Other 211 contacts default to local referrals. A listed number may reach an office. No call is made automatically.
 
 Edit `web/places.json` to add a selected-community guide. Give it a unique lowercase slug, a name, a list of official locality spellings, context specific to the area, and an authoritative link. Run the offline build and check `dist/places/<slug>/index.html` and `dist/sitemap.xml`. Regions are editorial starting points; the province-wide directory always includes all valid records regardless of this configuration. Keep a regional guide only if a meaningful set of source contacts exists. The generated `data/status.json` reports the successful check, counts and source date range from the selected snapshot. The hub can monitor it without retrieving the full dataset.

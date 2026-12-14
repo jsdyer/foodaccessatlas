@@ -63,12 +63,15 @@ def checked_contacts(records):
     return records
 
 
-def card(row):
+def card(row, roles=None):
     rid, city, name, phone, street, website = [row[k] for k in ('id','city','name','phone','street','website')]
     review = row.get('review')
     link = review['url'] if review else website
     digits = re.sub(r'\D', '', phone)
     province = row.get('province', 'BC')
+    role = (roles or {}).get(rid, 'referral' if digits == '211' else 'provider')
+    caption = {'meals':'Meal program contact', 'provider':'Food support contact',
+               'referral':'Local referral', 'regional-referral':'Province-wide referral'}[role]
     if province != 'BC' and digits == '211':
         call = '<a class="call" href="tel:211">Call 211 locally for a referral</a>'
     elif len(digits) == 10:
@@ -92,8 +95,8 @@ def card(row):
         location = escape(row['note']) + (' Listed address · ' + escape(street) if street else '')
     aliases = {'PE':'PEI', 'NT':'NWT', 'NL':'Newfoundland Labrador', 'QC':'Québec'}
     terms = escape(' '.join((name,city,street,province,PROVINCES[province],aliases.get(province,''))), quote=True)
-    return (f'<li class="card" id="site-{rid}" data-province="{province}" data-terms="{terms}" data-street="{"yes" if street else "no"}" '
-            f'data-website="{"yes" if link else "no"}"><span class="city">{escape(city)} · {province}</span><h3>{escape(name)}</h3>'
+    return (f'<li class="card" id="site-{rid}" data-province="{province}" data-kind="{role}" data-city="{escape(city)}" data-terms="{terms}" data-street="{"yes" if street else "no"}" '
+            f'data-website="{"yes" if link else "no"}"><span class="city">{escape(city)} · {province} · {caption}</span><h3>{escape(name)}</h3>'
             f'<p>{location}</p><div class="actions">{call}</div>{note}<p class="date">{label}</p></li>')
 
 
@@ -130,6 +133,10 @@ def build(root=ROOT):
     corrections = json.loads((web/'reviewed.json').read_text())
     rows = [view_record(row, corrections) for row in data['records']]
     contacts = checked_contacts(json.loads((web/'data/contacts.json').read_text()))
+    roles = json.loads((web/'contact-roles.json').read_text())
+    if not set(roles).issubset(r['id'] for r in contacts) or not set(roles.values()).issubset(
+            {'meals', 'referral', 'regional-referral'}):
+        raise ValueError('Review the IDs and roles in contact-roles.json')
     combined = sorted(rows + contacts, key=lambda r:(r['city'].casefold(),r['name']))
     config = validated_groups(json.loads((web/'places.json').read_text()))
     groups = [dict(g, rows=[r for r in rows if r['city'] in g['cities']]) for g in config]
@@ -179,7 +186,7 @@ def build(root=ROOT):
                 links += f'<a href="{prefix}/">All contacts</a>'
             rendered = template.substitute(title=escape(title), description=escape(desc), heading=escape(heading), lead=lead,
                         base=prefix, list_heading='Search these contacts' if path else 'Search the directory',
-                        selector=selector, count=f'{len(selection)} food support contacts', cards=''.join(card(r) for r in selection),
+                        selector=selector, count=f'{len(selection)} food support contacts', cards=''.join(card(r,roles) for r in selection),
                         guides=links, checked=checked, dates=date_range)
             save(path,rendered,title,desc,datasets)
         dataset = {'@type':'Dataset','@id':all_url+'#directory','name':'British Columbia food bank contact directory',
