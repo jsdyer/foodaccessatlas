@@ -212,6 +212,14 @@ def build(root=ROOT):
         desc = 'Find selected Canadian food support contacts or browse regional B.C. guides. Call first to confirm service areas and intake.'
         index = f"""<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Food Access Atlas</title><meta name="description" content="{desc}"><link rel="icon" type="image/svg+xml" href="../mark.svg"><link rel="stylesheet" href="../style.css"></head><body><header><div class="inner"><a href="https://coolcode.ca/">CoolCode.ca</a> / <a href="../">Food Access Atlas</a></div></header><main class="inner"><div class="intro"><h1>{title}</h1><p class="lead">{desc}</p><p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p></div><p class="lead"><a href="./across-canada/">Browse {len(contacts)} selected contacts outside B.C.</a> or <a href="../">search all listings</a>.</p><h2>B.C. regional guides</h2><p>These guides cover selected localities from the {len(rows)} B.C. contacts checked {checked}.</p><ul class="list">{summary}</ul><p class="lead">For help elsewhere, use the <a href="{CANADA}">national food bank locator</a>.</p></main></body></html>"""
         save('places/',index,title,desc)
+        history=web/'food-insecurity'
+        shutil.copytree(history, stage/'food-insecurity')
+        shutil.copyfile(web/'data/insecurity.json',stage/'data/insecurity.json')
+        save('food-insecurity/',(history/'index.html').read_text(),'Food insecurity by province and economic family type',
+             'Compare annual Canadian Income Survey estimates for people living in food-insecure households.',
+             ({'@type':'Dataset','@id':all_url+'food-insecurity/#survey','name':'Food insecurity by economic family type',
+               'creator':{'@type':'Organization','name':'Statistics Canada'},
+               'isBasedOn':'https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1310083401'},))
         ns='http://www.sitemaps.org/schemas/sitemap/0.9'
         sitemap = ET.Element('urlset',xmlns=ns)
         for url in pages:

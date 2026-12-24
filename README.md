@@ -4,7 +4,16 @@
 
 <!-- coolcode:guide -->
 Choose a province or territory and search by community. Try Halifax for a food bank and a second call to a province-wide referral line. Choose Nova Scotia and search an unlisted community to see the referral even without a matching pantry. The weekly provincial feed covers British Columbia. Selected numbers elsewhere include meal programs and referral lines, each with a dated source. Call before visiting and use the national locator for communities missing from the list.
+The survey comparison is separate. In 2024, 44.4% of people in one-parent families in Canada lived in food-insecure households, compared with 24.0% of all people. Quality letters travel with each estimate.
 <!-- /coolcode:guide -->
+
+## Food insecurity history
+
+[Compare two family groups](https://coolcode.ca/foodaccessatlas/food-insecurity/). The source is Statistics Canada, [Canadian Income Survey table 13-10-0834-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1310083401), adapted under the [Statistics Canada Open Licence](https://www.statcan.gc.ca/en/reference/licence). Each row describes people by their household’s status and their economic family type. The table cannot measure participation in food programs. Status levels and family groups overlap. Differences are descriptive. The percentage and number can have separate precision indicators. E warrants caution. F is withheld and never treated as zero. Census-based revisions accompanied the 2024 release.
+
+The December 2026 snapshot has 28,560 values or withheld cells for 2018–24 across 17 geographies, 20 family groups, six levels and two measures. In web/data/insecurity.json, cells store year, zero-based geography, family and level indexes, then percentage, quality code, vector, count, quality code and vector. A changed CSV or metadata hash appends a new edition. Contracted dimensions or unexpected suppression stop the refresh. The export includes both groups across years for the selected region and status.
+
+Edit web/food-insecurity/config.json to set the initial area, group, compare group or level using exact source labels. All source options are selectable regardless of defaults. Run `python3 scripts/insecurity.py` separately from the directory check, then `node --test tests/*.test.mjs`, `python3 -m unittest discover -s tests`, `python3 scripts/build.py` and `python3 tests/browser_smoke.py`. Commit the reviewed source and web/data/insecurity.json to main for Pages. Verify the directory still works and the linked survey date and quality flags match the source.
 
 ## Source and coverage
 

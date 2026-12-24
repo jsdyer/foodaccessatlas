@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Food insecurity by province and economic family type · Food Access Atlas</title>
+<meta name="description" content="Compare annual Canadian Income Survey estimates for people living in food-insecure households.">
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="./survey.css">
+<script type="module" src="./app.mjs"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head>
+<body data-tool-id="foodaccessatlas">
+<header><div class="inner"><a class="brand" href="https://coolcode.ca/">CoolCode.ca</a><span>/</span><a href="../">Food Access Atlas</a><a class="find" href="../">Find food help →</a></div></header>
+<main class="inner">
+<div class="intro"><h1>How common is food insecurity?</h1><p class="lead">Compare the share of people living in households that struggled to afford food. Choose a region and two family groups.</p>
+<p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p></div>
+<p id="loading" role="status">Loading the Canadian Income Survey…</p>
+<noscript>Enable JavaScript to compare records or open the source table below.</noscript>
+<div id="app" hidden>
+<div class="filters">
+<label>Region<select id="area"></select></label>
+<label>Reference year<select id="year"></select></label>
+<label>Household status<select id="level"></select></label>
+<label>Show<select id="kind"><option value="percent">Percentage</option><option value="number">People</option></select></label>
+<label>Family group<select id="group"></select></label>
+<label>Compare with<select id="compare"></select></label>
+</div>
+<section id="answer" aria-live="polite"></section>
+<p id="difference"></p>
+<div class="legend">Survey quality · A excellent · B very good · C good · D acceptable · E use with caution · F too unreliable to publish</div>
+<div class="split">
+<section><h2>Change over time</h2><p id="summary"></p><div id="trend"></div></section>
+<section><h2>Compare estimates</h2><label>Show all<select id="axis"><option value="group">Family groups in this region</option><option value="area">Regions for this family group</option><option value="level">Household status categories</option></select></label>
+<div id="ranking"></div></section>
+</div>
+<div class="actions"><label>Saved edition · UTC<select id="edition"></select></label><button id="link">Copy link</button><button id="save">Save comparison CSV ↓</button></div>
+<p id="stamp"></p>
+</div>
+<section id="notes"><h2>What these estimates mean</h2>
+<p>The <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1310083401">Canadian Income Survey table 13-10-0834-01</a> counts people living in households with each food security status. It does not count food bank visits or measure demand for any particular program. <a href="../">Look for a local program</a> or <a href="https://coolcode.ca/priceatlas/">compare grocery prices</a>.</p>
+<p>An economic family includes relatives who live together. People living alone or with unrelated roommates are outside an economic family. Groups overlap. A one-parent family here has a major income earner under 65 without a partner and with a child under 18. The + categories include some non-binary respondents. Statistics Canada moved from sex to gender in 2021.</p>
+<p>Food insecurity includes marginal, moderate and severe levels. The combined moderate or severe category overlaps both components. Do not add categories together. Selecting a row changes the main group, region, year or status. All bars in each chart share a zero baseline.</p>
+<p>Letters indicate precision using sample size and variation. Estimates marked E have a coefficient of variation between 16% and 33.3%. F means the estimate was withheld. A dash is different from zero. Differences between estimates can reflect sampling variation. We do not test statistical significance.</p>
+<p>Statistics Canada revised 2018–23 when it released the 2024 survey. Earlier saved editions are retained as reported. Source data adapted from Statistics Canada under the <a href="https://www.statcan.gc.ca/en/reference/licence">Statistics Canada Open Licence</a>. This independent tool processes your selections locally and stores the comparison in the URL fragment.</p>
+<p><a href="../data/insecurity.json">Saved editions</a> · <a href="https://www150.statcan.gc.ca/n1/tbl/csv/13100834-eng.zip">Source CSV and notes · ZIP</a></p></section></main>
+<footer><div class="inner"><a href="../">Search the directory</a><a href="https://github.com/jsdyer/foodaccessatlas">Code</a><a href="https://coolcode.ca/report/?tool=foodaccessatlas">Report an issue</a></div></footer>
+</body></html>

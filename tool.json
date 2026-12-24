@@ -22,7 +22,10 @@
     "Prince Edward Island",
     "Yukon",
     "Northwest Territories",
-    "Nunavut"
+    "Nunavut",
+    "food insecurity",
+    "Canadian Income Survey",
+    "economic families"
   ],
   "icon": "map",
   "url": "/foodaccessatlas/",
@@ -31,8 +34,8 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "GeoBC supplies the weekly B.C. directory. Selected contacts elsewhere have individually dated reviews of provider and referral pages.",
-    "cadence": "Checked weekly.",
+    "detail": "GeoBC supplies the weekly B.C. directory. Selected contacts elsewhere have individually dated reviews of provider and referral pages. A separate Statistics Canada table shows food insecurity estimates by economic family type.",
+    "cadence": "Weekly directory check. Monthly food insecurity table check.",
     "probes": [
       {
         "label": "B.C. food bank directory checked",
@@ -46,6 +49,13 @@
           ],
           "unit": "listed food bank contacts"
         }
+      },
+      {
+        "label": "Food insecurity survey checked",
+        "url": "https://coolcode.ca/foodaccessatlas/data/insecurity.json",
+        "path": [
+          "checked_at"
+        ]
       }
     ]
   },
@@ -69,6 +79,10 @@
     {
       "path": "places/okanagan/",
       "title": "Okanagan food bank contacts"
+    },
+    {
+      "path": "food-insecurity/",
+      "title": "How common is food insecurity?"
     }
   ],
   "dataset": {
